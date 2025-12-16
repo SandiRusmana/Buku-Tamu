@@ -2,30 +2,30 @@
 require_once('function.php');
 include_once('templates/header.php');
 
-// Ambil semua data tamu
-$buku_tamu = query("SELECT * FROM buku_tamu");
+// Ambil semua data user
+$buku_user = query("SELECT * FROM users");
 $no = 1;
 
 // Generate ID otomatis
-$query = mysqli_query($koneksi, "SELECT max(id_tamu) as kodeTerbesar FROM buku_tamu");
+$query = mysqli_query($koneksi, "SELECT max(id_user) as kodeTerbesar FROM users");
 $data = mysqli_fetch_array($query);
-$kodeTamu = $data['kodeTerbesar'];
+$kodeuser = $data['kodeTerbesar'];
 
-$urutan = (int) substr($kodeTamu, 2, 3);
+$urutan = (int) substr($kodeuser, 3, 2);
 $urutan++;
 
 $string = sprintf("%03s", $urutan);
-$huruf = "zt";
-$kodeBaru = $huruf . $string;
+$huruf = "usr";
+$kodeBaru = $huruf . sprintf("%02s", $urutan);
 
 // ======================================================
 // PROSES SIMPAN
 // ======================================================
 if (isset($_POST['simpan'])) {
 
-  $_POST['id_tamu'] = $kodeBaru;
+  $_POST['id_user'] = $kodeBaru;
 
-  if (tambah_tamu($_POST) > 0) {
+  if (tambah_user($_POST) > 0) {
     echo '<div class="alert alert-success" role="alert">Data berhasil disimpan!</div>';
   } else {
     echo '<div class="alert alert-danger" role="alert">Data gagal disimpan!</div>';
@@ -38,7 +38,12 @@ if (isset($_POST['simpan'])) {
 
   <div class="card shadow mb-4">
     <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary">Daftar Tamu</h6>
+      <button type="button" class="btn btn-primary btn-icon-split" data-toggle="modal" data-target="#tambahModal">
+        <span class="icon text-white-50">
+          <i class="fas fa-plus"></i>
+        </span>
+        <span class="text">Data User</span>
+      </button>
     </div>
 
     <div class="card-body">
@@ -51,11 +56,11 @@ if (isset($_POST['simpan'])) {
           // jika ada id
           if (isset($_GET['id'])) {
             $id = $_GET['id'];
-            if (hapus_tamu($id) > 0) {
+            if (($id) > 0) {
               // jika data berhasil di hapus maka akan muncul alert
               echo "<script>alert('Data Berhasil di hapus!')</script>";
-              // redirect ke halaman buku-tamu.php
-              echo "<script>window.location.href='buku-tamu.php'</script>";
+              // redirect ke halaman buku-user.php
+              echo "<script>window.location.href='buku-user.php'</script>";
             } else {
               // jika gagal di hapus
               echo "<script>alert('Data Gagal di hapus!')</script>";
@@ -100,59 +105,36 @@ if (isset($_POST['simpan'])) {
     <div class="modal-content">
 
       <div class="modal-header">
-        <button type="button" class="btn btn-primary btn-icon-split" data-toggle="modal" data-target="#tambahModal">
-          <span class="icon text-white-50">
-            <i class="fas fa-plus"></i>
-          </span>
-          <span class="text">Data User</span>
+        <h5 class="modal-title">Ubah / Tambah Data Tamu</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
         </button>
       </div>
 
       <div class="modal-body">
         <form method="post" action="">
-
-          <input type="hidden" name="id_tamu" id="id_tamu">
-
+          <input type="hidden" name="id_user" id="id_user" value="<?= $kodeuser ?>">
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label">Nama Tamu</label>
+            <label for="username" class="col-sm-3 col-form-label">Username</label>
             <div class="col-sm-8">
-              <input type="text" name="nama_tamu" class="form-control">
+              <input type="text" class="form-control" id="username" name="username">
             </div>
           </div>
-
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label">Alamat</label>
+            <label for="password" class="col-sm-3 col-form-label">Password</label>
             <div class="col-sm-8">
-              <textarea name="alamat" class="form-control"></textarea>
+              <input type="password" class="form-control" id="password" name="password">
             </div>
           </div>
-
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label">No. Telepon</label>
+            <label for="user_role" class="col-sm-3 col-form-label">User Role</label>
             <div class="col-sm-8">
-              <input type="text" name="no_hp" class="form-control">
+              <select class="form-control" id="user_role" name="user_role">
+                <option value="admin">Administrator</option>
+                <option value="operator">Operator</option>
+              </select>
             </div>
           </div>
-
-          <div class="form-group row">
-            <label class="col-sm-3 col-form-label">Bertemu Dengan</label>
-            <div class="col-sm-8">
-              <input type="text" name="bertemu" class="form-control">
-            </div>
-          </div>
-
-          <div class="form-group row">
-            <label class="col-sm-3 col-form-label">Kepentingan</label>
-            <div class="col-sm-8">
-              <input type="text" name="kepentingan" class="form-control">
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Keluar</button>
-            <button type="submit" name="simpan" class="btn btn-primary">Simpan</button>
-          </div>
-
         </form>
       </div>
 
