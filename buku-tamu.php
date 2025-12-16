@@ -68,10 +68,8 @@ if (isset($_POST['simpan'])) {
                 <td><?= $tamu['bertemu']; ?></td>
                 <td><?= $tamu['kepentingan']; ?></td>
                 <td>
-                  <a href="edit-tamu.php?id=<?= $tamu['id_tamu']; ?>" class="btn btn-success btn-sm">
-                    Ubah
-                  </a>
-                  <button class="btn btn-danger btn-sm">Hapus</button>
+                  <a class="btn btn-success" href="edit-tamu.php?id=<?= $tamu['id_tamu'] ?>">ubah</a>
+                  <a onclick="confirm('Apakah kamu yakin ingin menghaous data ini?')" class="btn btn-danger" href="hapus-tamu.php?id=<?= $tamu['id_tamu'] ?>">Hapus</a>
                 </td>
               </tr>
             <?php endforeach; ?>
