@@ -3,13 +3,11 @@ require_once('function.php');
 include_once('templates/header.php');
 
 // Ambil semua data tamu
-$buku_tamu = query("SELECT * FROM buku");
+$buku_tamu = query("SELECT * FROM buku_tamu");
 $no = 1;
 
-// ======================================================
-// GENERATE ID TAMU OTOMATIS
-// ======================================================
-$query = mysqli_query($koneksi, "SELECT max(id_tamu) as kodeTerbesar FROM buku");
+// Generate ID otomatis
+$query = mysqli_query($koneksi, "SELECT max(id_tamu) as kodeTerbesar FROM buku_tamu");
 $data = mysqli_fetch_array($query);
 $kodeTamu = $data['kodeTerbesar'];
 
@@ -18,23 +16,21 @@ $urutan++;
 
 $string = sprintf("%03s", $urutan);
 $huruf = "zt";
-$kodeBaru = $huruf . $string;  // ID baru, contoh: zt002
+$kodeBaru = $huruf . $string;
 
 // ======================================================
 // PROSES SIMPAN
 // ======================================================
 if (isset($_POST['simpan'])) {
 
-    // ID dibuat otomatis DI SINI (bukan dari modal)
-    $_POST['id_tamu'] = $kodeBaru;
+  $_POST['id_tamu'] = $kodeBaru;
 
-    if (tambah_tamu($_POST) > 0) {
-        echo '<div class="alert alert-success" role="alert">Data berhasil disimpan!</div>';
-    } else {
-        echo '<div class="alert alert-danger" role="alert">Data gagal disimpan!</div>';
-    }
+  if (tambah_tamu($_POST) > 0) {
+    echo '<div class="alert alert-success" role="alert">Data berhasil disimpan!</div>';
+  } else {
+    echo '<div class="alert alert-danger" role="alert">Data gagal disimpan!</div>';
+  }
 }
-
 ?>
 
 <div class="container-fluid">
@@ -65,16 +61,16 @@ if (isset($_POST['simpan'])) {
             <?php foreach ($buku_tamu as $tamu) : ?>
               <tr>
                 <td><?= $no++; ?></td>
-                <td><?= $tamu['tanggal'] ?></td>
-                <td><?= $tamu['nama_tamu'] ?></td>
-                <td><?= $tamu['alamat'] ?></td>
-                <td><?= $tamu['no_hp'] ?></td>
-                <td><?= $tamu['bertemu'] ?></td>
-                <td><?= $tamu['kepentingan'] ?></td>
+                <td><?= $tamu['tanggal']; ?></td>
+                <td><?= $tamu['nama_tamu']; ?></td>
+                <td><?= $tamu['alamat']; ?></td>
+                <td><?= $tamu['no_hp']; ?></td>
+                <td><?= $tamu['bertemu']; ?></td>
+                <td><?= $tamu['kepentingan']; ?></td>
                 <td>
-                  <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#exampleModal">
+                  <a href="edit-tamu.php?id=<?= $tamu['id_tamu']; ?>" class="btn btn-success btn-sm">
                     Ubah
-                  </button>
+                  </a>
                   <button class="btn btn-danger btn-sm">Hapus</button>
                 </td>
               </tr>
@@ -85,12 +81,8 @@ if (isset($_POST['simpan'])) {
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- ======================================================
-  MODAL UBAH DATA
-====================================================== -->
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -105,41 +97,40 @@ if (isset($_POST['simpan'])) {
       <div class="modal-body">
         <form method="post" action="">
 
-          <!-- ID otomatis (TIDAK perlu value) -->
           <input type="hidden" name="id_tamu" id="id_tamu">
 
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label" for="nama_tamu">Nama Tamu</label>
+            <label class="col-sm-3 col-form-label">Nama Tamu</label>
             <div class="col-sm-8">
-              <input type="text" id="nama_tamu" name="nama_tamu" class="form-control">
+              <input type="text" name="nama_tamu" class="form-control">
             </div>
           </div>
 
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label" for="alamat">Alamat</label>
+            <label class="col-sm-3 col-form-label">Alamat</label>
             <div class="col-sm-8">
-              <textarea id="alamat" name="alamat" class="form-control"></textarea>
+              <textarea name="alamat" class="form-control"></textarea>
             </div>
           </div>
 
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label" for="no_hp">No. Telepon</label>
+            <label class="col-sm-3 col-form-label">No. Telepon</label>
             <div class="col-sm-8">
-              <input type="text" id="no_hp" name="no_hp" class="form-control">
+              <input type="text" name="no_hp" class="form-control">
             </div>
           </div>
 
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label" for="bertemu">Bertemu Dengan</label>
+            <label class="col-sm-3 col-form-label">Bertemu Dengan</label>
             <div class="col-sm-8">
-              <input type="text" id="bertemu" name="bertemu" class="form-control">
+              <input type="text" name="bertemu" class="form-control">
             </div>
           </div>
 
           <div class="form-group row">
-            <label class="col-sm-3 col-form-label" for="kepentingan">Kepentingan</label>
+            <label class="col-sm-3 col-form-label">Kepentingan</label>
             <div class="col-sm-8">
-              <input type="text" id="kepentingan" name="kepentingan" class="form-control">
+              <input type="text" name="kepentingan" class="form-control">
             </div>
           </div>
 
@@ -155,6 +146,4 @@ if (isset($_POST['simpan'])) {
   </div>
 </div>
 
-<?php
-include_once('templates/footer.php');
-?>
+<?php include_once('templates/footer.php'); ?>
