@@ -116,4 +116,5 @@ function hapus_user($id){
   mysqli_query($koneksi, $query);
   return mysqli_affected_rows($koneksi);
 }
+
 ?>
